@@ -1,0 +1,48 @@
+/*
+ * Dashcam System — Full Architecture Code Map
+ * ============================================
+ *
+ * SOC (Linux / C userspace)
+ * ├── spi_protocol.h          -- shared packet definition (SoC + MCU dùng chung)
+ * ├── soc_health_monitor.c    -- gửi heartbeat định kỳ, phát hiện lỗi
+ * ├── soc_spi_driver.c        -- SPI master: read sensor, send commands
+ * └── soc_logging_service.c   -- log hệ thống (không show, tự extend)
+ *
+ * MCU (RTOS / Baremetal / C)
+ * ├── mcu_sensor_task.c       -- đọc MPU6050 + GPS, đóng gói dữ liệu
+ * ├── mcu_comm_task.c         -- SPI slave: nhận request, gửi response
+ * ├── mcu_watchdog.c          -- Window Watchdog: early kick + timeout detection
+ * ├── mcu_error_logger.c      -- ghi lỗi vào NVM flash
+ * └── mcu_brownout.c          -- brown-out detection, safe shutdown
+ *
+ * Shared
+ * └── spi_protocol.h          -- packet format, command codes, heartbeat
+ */
+
+/*
+ * COMMUNICATION FLOW
+ * ==================
+ *
+ *  SoC Health Monitor (100ms timer)
+ *        |
+ *        |-- gửi heartbeat qua SPI --> MCU SPI Slave
+ *        |                                  |
+ *        |                          Window Watchdog check
+ *        |                          [OK] -> nothing
+ *        |                          [TIMEOUT > 300ms] -> reset SoC
+ *        |                          [EARLY < 50ms]    -> reset SoC
+ *        |
+ *  SoC SPI Driver (on-demand)
+ *        |
+ *        |-- CMD_READ_IMU  --> MCU Sensor Task --> trả IMU data
+ *        |-- CMD_READ_GPS  --> MCU Sensor Task --> trả GPS data
+ *        |-- CMD_GET_STATUS --> MCU Comm Task  --> trả system status
+ *
+ *  MCU Brown-out Detection
+ *        |
+ *        |-- VDD drop detected --> log NVM --> GPIO notify SoC --> safe shutdown
+ *
+ *  MCU Error Logger
+ *        |
+ *        |-- reset reason, heartbeat count, brown-out events --> NVM flash
+ */

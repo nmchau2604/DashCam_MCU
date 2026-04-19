@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Accelerometer MEMS - Tụ điện vi sai (Differential Capacitor)</title>
+    <!-- MathJax để hiển thị công thức LaTeX -->
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .sim-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(2px);
+            border-radius: 48px;
+            padding: 24px 28px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+            border: 1px solid rgba(72, 187, 255, 0.2);
+        }
+        h1 {
+            font-size: 1.6rem;
+            margin: 0 0 8px 0;
+            font-weight: 600;
+            background: linear-gradient(135deg, #fff, #88ddff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .sub {
+            color: #c0d4ff;
+            border-left: 3px solid #3b82f6;
+            padding-left: 14px;
+            margin-bottom: 28px;
+            font-size: 0.9rem;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .two-columns {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        .visual-panel {
+            flex: 1.2;
+            min-width: 280px;
+            background: #0f1422dd;
+            border-radius: 32px;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #3b5b9e;
+        }
+        .theory-panel {
+            flex: 0.9;
+            min-width: 260px;
+            background: #0a0f1ccc;
+            border-radius: 32px;
+            padding: 22px;
+            border: 1px solid #4c6c9e;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+        }
+        canvas {
+            display: block;
+            margin: 0 auto;
+            background: #010514;
+            border-radius: 28px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+        }
+        .slider-area {
+            margin: 24px 0 20px 0;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            color: #eef5ff;
+            font-weight: 500;
+            margin-bottom: 8px;
+            text-shadow: 0 1px 1px black;
+        }
+        input {
+            width: 100%;
+            cursor: pointer;
+            background: #1e2a3e;
+            height: 6px;
+            border-radius: 10px;
+            -webkit-appearance: none;
+        }
+        input:focus {
+            outline: none;
+        }
+        input::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #3b82f6;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 8px #3b82f6;
+            border: none;
+        }
+        .caps-bars {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .cap-item {
+            background: #030617e6;
+            padding: 12px 18px;
+            border-radius: 32px;
+            text-align: center;
+            flex: 1;
+            border: 1px solid #3b6e9f;
+            backdrop-filter: blur(2px);
+        }
+        .cap-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: #ffeaac;
+            text-shadow: 0 0 5px #ffaa33;
+        }
+        .cap-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #cce4ff;
+            font-weight: 600;
+        }
+        .delta-box {
+            background: #000000aa;
+            border-radius: 28px;
+            padding: 12px 20px;
+            margin: 20px 0;
+            text-align: center;
+            border-left: 4px solid #ff884d;
+            color: #f0f3fc;
+        }
+        .signal-chain {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 20px 0;
+            background: #03050ee6;
+            border-radius: 40px;
+            padding: 15px;
+            border: 1px solid #2f4a7a;
+        }
+        .chain-step {
+            background: #121b36;
+            border-radius: 28px;
+            padding: 8px 12px;
+            text-align: center;
+            flex: 1;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #eaf4ff;
+            box-shadow: inset 0 0 2px #2f6eb0, 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .arrow-symbol {
+            font-size: 1.3rem;
+            color: #3b82f6;
+            font-weight: bold;
+            text-shadow: 0 0 4px #3b82f6;
+        }
+        .accel-result {
+            background: linear-gradient(95deg, #0a142ee6, #030617e6);
+            border-radius: 36px;
+            padding: 14px 20px;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px solid #3b82f6aa;
+            backdrop-filter: blur(4px);
+        }
+        .accel-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            font-family: monospace;
+            color: #6be2ff;
+            text-shadow: 0 0 8px #0077ff;
+        }
+        .note {
+            font-size: 0.75rem;
+            color: #c6dcff;
+            margin-top: 18px;
+            text-align: center;
+            background: #0c1128aa;
+            padding: 8px 12px;
+            border-radius: 28px;
+            line-height: 1.4;
+        }
+        button {
+            background: #1f2a46;
+            border: none;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 12px;
+            box-shadow: 0 2px 6px black;
+        }
+        button:hover {
+            background: #2f3e66;
+            transform: scale(1.02);
+        }
+        @media (max-width: 780px) {
+            .sim-container { padding: 16px; }
+            .cap-value { font-size: 1.2rem; }
+            .chain-step { font-size: 0.65rem; }
+        }
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #a0b5e0;
+            margin-top: 20px;
+            text-shadow: 0 1px 1px black;
+        }
+        .theory-panel p {
+            background: rgba(0, 0, 0, 0.55);
+            padding: 12px 16px;
+            border-radius: 28px;
+            margin: 15px 0;
+            color: #f5f9ff;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        /* Đảm bảo công thức MathJax có màu sáng */
+        mjx-container {
+            color: #f0f5ff !important;
+        }
+        .theory-panel .math-inline {
+            font-size: 1rem;
+        }
+        /* Tiêu đề nổi bật - sửa lỗi chữ bị chìm */
+        .section-title {
+            background: linear-gradient(135deg, #1e2a4a, #0f172f);
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: #ffffff;
+            text-shadow: 0 0 8px #3b82f6;
+            border: 1px solid #3b82f6aa;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+<div class="sim-container">
+    <h1>📱 MEMS Accelerometer · Tụ điện vi sai (Differential Capacitor)</h1>
+    <div class="sub">⚡ Proof mass di chuyển → thay đổi khoảng cách → C₁ và C₂ biến thiên ngược chiều → tín hiệu gia tốc</div>
+
+    <div class="two-columns">
+        <!-- PHẦN TRỰC QUAN: Canvas + thanh trượt -->
+        <div class="visual-panel">
+            <canvas id="capacitorCanvas" width="500" height="280" style="width:100%; height:auto; max-width:500px; aspect-ratio:500/280"></canvas>
+            <div class="slider-area">
+                <div class="slider-label">
+                    <span>🔁 Kéo proof mass (khối H) ➡️ mô phỏng gia tốc tác động</span>
+                    <span id="positionValue" style="font-family:monospace; background:#00000099; padding:2px 8px; border-radius:16px;">0.00</span>
+                </div>
+                <input type="range" id="massSlider" min="-100" max="100" value="0" step="1">
+                <div style="display: flex; justify-content: space-between; font-size:12px; margin-top:5px; color:#cce0ff;">
+                    <span>⬅️ Gia tốc âm (sang trái)</span>
+                    <span>⚖️ Cân bằng</span>
+                    <span>Gia tốc dương ➡️</span>
+                </div>
+            </div>
+            <div class="caps-bars">
+                <div class="cap-item">
+                    <div class="cap-label">C₁ (trên) [pF]</div>
+                    <div class="cap-value" id="c1Value">0.00</div>
+                    <div style="background:#111a2a; border-radius:12px; margin-top:8px; height:8px; width:100%"><div id="c1Bar" style="height:100%; width:0%; background:#3b82f6; border-radius:12px;"></div></div>
+                </div>
+                <div class="cap-item">
+                    <div class="cap-label">C₂ (dưới) [pF]</div>
+                    <div class="cap-value" id="c2Value">0.00</div>
+                    <div style="background:#111a2a; border-radius:12px; margin-top:8px; height:8px; width:100%"><div id="c2Bar" style="height:100%; width:0%; background:#f97316; border-radius:12px;"></div></div>
+                </div>
+            </div>
+            <div class="delta-box">
+                <span style="font-weight:600">📉 ΔC = C₁ − C₂ = </span>
+                <strong id="deltaC" style="color:#ffaa66; font-size:1.4rem;">0.00</strong> <span style="font-size:0.8rem;">pF</span>
+                <span style="margin-left:12px">⚡ Điện áp vi sai V<sub>diff</sub> ∝ ΔC</span>
+            </div>
+        </div>
+
+        <!-- PHẦN LÝ THUYẾT + XỬ LÝ TÍN HIỆU (ĐÃ SỬA TIÊU ĐỀ NỔI BẬT) -->
+        <div class="theory-panel">
+            <div class="section-title">🧠 Nguyên lý tụ vi sai</div>
+            <p>
+                \[
+                C = \frac{\varepsilon \cdot A}{d} \qquad \text{và} \qquad Q = C \cdot V
+                \]
+                <br>
+                Proof mass ở giữa tạo thành 2 tụ \(C_1\) (trên) và \(C_2\) (dưới). Khi lệch → \(d_1\) giảm, \(d_2\) tăng → \(C_1\) tăng, \(C_2\) giảm (ngược chiều).
+            </p>
+            <div class="signal-chain">
+                <div class="chain-step">🔁 ΔC <br> (chênh lệch)</div>
+                <div class="arrow-symbol">→</div>
+                <div class="chain-step">📈 Charge Amp<br> (kđ điện tích)</div>
+                <div class="arrow-symbol">→</div>
+                <div class="chain-step">🌀 Lọc Low-pass<br> (khử nhiễu)</div>
+                <div class="arrow-symbol">→</div>
+                <div class="chain-step">🎛️ ADC 16-bit<br> (số hóa)</div>
+                <div class="arrow-symbol">→</div>
+                <div class="chain-step">📊 Gia tốc<br> (m/s², g)</div>
+            </div>
+            <div class="accel-result">
+                <div style="font-size:0.8rem; letter-spacing:1px; color:#cce7ff;">GIA TỐC ĐO ĐƯỢC (sau ADC)</div>
+                <div class="accel-number" id="accelOutput">0.00 <span style="font-size:1rem;">m/s²</span></div>
+                <div id="gOutput" style="color:#f0c674; font-size:0.9rem; font-weight:500;">0.000 g</div>
+                <div style="font-size:0.7rem; margin-top:8px; color:#b8d0ff;">🔹 Tỷ lệ tuyến tính: V<sub>out</sub> = G × ΔC &nbsp;→ &nbsp;Gia tốc = (V<sub>out</sub> - V<sub>zero</sub>) × sensitivity</div>
+            </div>
+            <button id="resetBtn">⟳ Đặt lại cân bằng (0 g)</button>
+            <div class="note">
+                💡 Mô phỏng dựa trên cấu trúc vi sai MEMS thực tế (MPU6050). Khi proof mass di chuyển 1μm, ΔC cỡ fF → mạch khuếch đại chuyển thành điện áp. ADC đọc ra giá trị gia tốc.
+            </div>
+        </div>
+    </div>
+    <footer>🧪 Thay đổi thanh trượt → quan sát C₁ và C₂ thay đổi ngược chiều → gia tốc thay đổi tức thì. Đây chính là cách chip đo chuyển động!</footer>
+</div>
+
+<script>
+    (function() {
+        // --- Tham số vật lý mô phỏng ---
+        const d0 = 2.0;        // μm
+        const k_const = 0.48;   // pF·μm
+        const maxDisplacement = 1.2;   // μm
+        const gainToVoltage = 2.8;      // V/pF
+        const vOffset = 1.65;            // V
+        const voltToAccel = 18.0;        // m/s² per volt
+        
+        const canvas = document.getElementById('capacitorCanvas');
+        const ctx = canvas.getContext('2d');
+        const slider = document.getElementById('massSlider');
+        const positionSpan = document.getElementById('positionValue');
+        const c1Span = document.getElementById('c1Value');
+        const c2Span = document.getElementById('c2Value');
+        const deltaCSpan = document.getElementById('deltaC');
+        const accelSpan = document.getElementById('accelOutput');
+        const gSpan = document.getElementById('gOutput');
+        const c1Bar = document.getElementById('c1Bar');
+        const c2Bar = document.getElementById('c2Bar');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        let currentDisplacement = 0;
+        
+        function getCapacitances(disp) {
+            let d1 = d0 - disp;
+            let d2 = d0 + disp;
+            if (d1 < 0.2) d1 = 0.2;
+            if (d2 < 0.2) d2 = 0.2;
+            const C1 = k_const / d1;
+            const C2 = k_const / d2;
+            return { C1, C2, d1, d2 };
+        }
+        
+        function updateFromDisplacement(disp) {
+            disp = Math.min(maxDisplacement, Math.max(-maxDisplacement, disp));
+            currentDisplacement = disp;
+            slider.value = (disp / maxDisplacement) * 100;
+            positionSpan.innerText = disp.toFixed(3) + " μm";
+            
+            const { C1, C2, d1, d2 } = getCapacitances(disp);
+            c1Span.innerText = C1.toFixed(3);
+            c2Span.innerText = C2.toFixed(3);
+            const deltaC = C1 - C2;
+            deltaCSpan.innerText = deltaC.toFixed(4);
+            
+            const maxCap = 0.55;
+            let percent1 = Math.min(100, (C1 / maxCap) * 100);
+            let percent2 = Math.min(100, (C2 / maxCap) * 100);
+            c1Bar.style.width = percent1 + "%";
+            c2Bar.style.width = percent2 + "%";
+            
+            let Vdiff = gainToVoltage * deltaC;
+            let Vout = vOffset + Vdiff;
+            Vout = Math.min(3.3, Math.max(0.0, Vout));
+            let accel = (Vout - vOffset) * voltToAccel;
+            accel = Math.min(48, Math.max(-48, accel));
+            accelSpan.innerText = accel.toFixed(2);
+            let gVal = accel / 9.80665;
+            gSpan.innerText = gVal.toFixed(3) + " g";
+            
+            drawCapacitor(disp, d1, d2);
+        }
+        
+        function drawCapacitor(disp, d1, d2) {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, '#020617');
+            grad.addColorStop(1, '#0a0f1c');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+            
+            ctx.strokeStyle = '#3b6e9f';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(20, 20, w-40, h-40);
+            
+            const plateTopY = 65;
+            const plateBottomY = h - 70;
+            const plateWidth = w - 100;
+            const plateX = 50;
+            const plateHeight = 12;
+            
+            ctx.fillStyle = '#3b82f6cc';
+            ctx.fillRect(plateX, plateTopY, plateWidth, plateHeight);
+            ctx.fillStyle = '#b3dcff';
+            ctx.font = "bold 12px 'Segoe UI'";
+            ctx.fillText("Điện cực trên (cố định)", plateX+10, plateTopY-5);
+            
+            ctx.fillStyle = '#f97316cc';
+            ctx.fillRect(plateX, plateBottomY, plateWidth, plateHeight);
+            ctx.fillStyle = '#ffd9a5';
+            ctx.fillText("Điện cực dưới (cố định)", plateX+10, plateBottomY+22);
+            
+            const yCenterNeutral = (plateTopY + plateHeight) + (plateBottomY - (plateTopY+plateHeight)) / 2;
+            const maxPixelShift = 22;
+            let shiftY = (disp / maxDisplacement) * maxPixelShift;
+            let proofMassY = yCenterNeutral + shiftY;
+            proofMassY = Math.min(plateBottomY - 12, Math.max(plateTopY + plateHeight + 8, proofMassY));
+            
+            const pmWidth = plateWidth - 20;
+            const pmHeight = 18;
+            const pmX = plateX + 10;
+            ctx.fillStyle = '#ffdd99';
+            ctx.shadowBlur = 6;
+            ctx.shadowColor = '#ffaa33';
+            ctx.fillRect(pmX, proofMassY - pmHeight/2, pmWidth, pmHeight);
+            ctx.fillStyle = '#ffcc88';
+            for(let i=0; i<6; i++) {
+                let fx = pmX + 15 + i*28;
+                ctx.fillRect(fx, proofMassY - pmHeight/2 - 5, 6, 5);
+                ctx.fillRect(fx, proofMassY + pmHeight/2, 6, 5);
+            }
+            ctx.fillStyle = '#e0a82b';
+            ctx.font = "bold 10px monospace";
+            ctx.fillText("⚙️ Proof mass (khối H)", pmX+30, proofMassY - 12);
+            
+            ctx.beginPath();
+            ctx.moveTo(pmX + pmWidth/2, proofMassY - pmHeight/2);
+            ctx.lineTo(pmX + pmWidth/2, plateTopY+plateHeight);
+            ctx.strokeStyle = '#88ddff';
+            ctx.setLineDash([4,6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#bbf0ff';
+            ctx.font = "bold 10px monospace";
+            ctx.fillText(`d₁ ≈ ${d1.toFixed(2)} μm`, pmX+pmWidth/2+5, (proofMassY - pmHeight/2 + plateTopY+plateHeight)/2);
+            
+            ctx.beginPath();
+            ctx.moveTo(pmX + pmWidth/2, proofMassY + pmHeight/2);
+            ctx.lineTo(pmX + pmWidth/2, plateBottomY);
+            ctx.strokeStyle = '#ffaa66';
+            ctx.setLineDash([4,6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#ffcc88';
+            ctx.fillText(`d₂ ≈ ${d2.toFixed(2)} μm`, pmX+pmWidth/2+5, (proofMassY + pmHeight/2 + plateBottomY)/2);
+            
+            if(Math.abs(disp) > 0.05) {
+                ctx.beginPath();
+                let arrowY = proofMassY + (disp>0 ? 15 : -15);
+                ctx.moveTo(w-45, arrowY);
+                ctx.lineTo(w-30, arrowY);
+                ctx.lineTo(w-35, arrowY-4);
+                ctx.moveTo(w-30, arrowY);
+                ctx.lineTo(w-35, arrowY+4);
+                ctx.strokeStyle = '#ff8888';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.fillStyle = '#ffaa88';
+                ctx.fillText(disp>0 ? "↓ gia tốc +" : "↑ gia tốc -", w-85, arrowY+4);
+            }
+            
+            ctx.fillStyle = '#9bc0ff';
+            ctx.font = "italic 11px 'Segoe UI'";
+            ctx.fillText("C₁ (điện dung trên)", w-100, plateTopY+20);
+            ctx.fillStyle = '#ffbc6e';
+            ctx.fillText("C₂ (điện dung dưới)", w-100, plateBottomY-8);
+            ctx.fillStyle = '#cce5ff';
+            ctx.font = "bold 10px monospace";
+            ctx.fillText("⚡ Differential Capacitor", 30, 45);
+        }
+        
+        function onSliderChange() {
+            let val = parseFloat(slider.value);
+            let disp = (val / 100) * maxDisplacement;
+            updateFromDisplacement(disp);
+        }
+        
+        function resetToZero() {
+            updateFromDisplacement(0);
+        }
+        
+        slider.addEventListener('input', onSliderChange);
+        resetBtn.addEventListener('click', resetToZero);
+        
+        let isDragging = false;
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            updateDrag(e);
+        });
+        window.addEventListener('mousemove', (e) => {
+            if(isDragging) updateDrag(e);
+        });
+        window.addEventListener('mouseup', () => { isDragging = false; });
+        
+        function updateDrag(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            let mouseY = (e.clientY - rect.top) * (canvas.height/rect.height);
+            const normY = (mouseY - 60) / (canvas.height - 120);
+            let dispVal = (normY - 0.5) * 2.2;
+            dispVal = Math.min(maxDisplacement, Math.max(-maxDisplacement, dispVal));
+            updateFromDisplacement(dispVal);
+            slider.value = (dispVal / maxDisplacement) * 100;
+        }
+        
+        window.addEventListener('resize', () => {
+            const disp = currentDisplacement;
+            const { d1, d2 } = getCapacitances(disp);
+            drawCapacitor(disp, d1, d2);
+        });
+        
+        updateFromDisplacement(0);
+    })();
+</script>
+</body>
+</html>

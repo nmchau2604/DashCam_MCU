@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Gyroscope Coriolis Simulation</title>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      text-align: center;
+      font-family: Arial;
+    }
+    canvas {
+      background: #222;
+      margin-top: 20px;
+      border: 1px solid #555;
+    }
+  </style>
+</head>
+<body>
+
+<h2>Gyroscope - Coriolis Effect Simulation</h2>
+<p>Move mouse left/right = simulate rotation</p>
+
+<canvas id="canvas" width="500" height="400"></canvas>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let time = 0;
+let rotationSpeed = 0;
+
+// mouse control (simulate angular velocity)
+document.addEventListener("mousemove", (e) => {
+  rotationSpeed = (e.clientX - window.innerWidth / 2) * 0.0005;
+});
+
+// main loop
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  time += 0.05;
+
+  // oscillation (like MEMS vibration)
+  let x = Math.sin(time) * 100;
+
+  // Coriolis effect: perpendicular deflection
+  let y = rotationSpeed * x * 200;
+
+  // center
+  let cx = canvas.width / 2;
+  let cy = canvas.height / 2;
+
+  // draw axis
+  ctx.strokeStyle = "#555";
+  ctx.beginPath();
+  ctx.moveTo(0, cy);
+  ctx.lineTo(canvas.width, cy);
+  ctx.moveTo(cx, 0);
+  ctx.lineTo(cx, canvas.height);
+  ctx.stroke();
+
+  // draw mass
+  ctx.beginPath();
+  ctx.arc(cx + x, cy + y, 10, 0, Math.PI * 2);
+  ctx.fillStyle = "cyan";
+  ctx.fill();
+
+  // draw vibration line
+  ctx.beginPath();
+  ctx.moveTo(cx - 100, cy);
+  ctx.lineTo(cx + 100, cy);
+  ctx.strokeStyle = "yellow";
+  ctx.stroke();
+
+  // info text
+  ctx.fillStyle = "white";
+  ctx.fillText("Rotation speed: " + rotationSpeed.toFixed(4), 10, 20);
+  ctx.fillText("Coriolis deflection Y: " + y.toFixed(2), 10, 40);
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+
+</body>
+</html>

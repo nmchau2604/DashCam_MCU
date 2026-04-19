@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mô phỏng Gyroscope - Hiệu ứng Coriolis</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #111; color: #0f0; text-align: center; margin: 0; padding: 20px; }
+        h1 { color: #0ff; }
+        canvas { background: #222; border: 3px solid #0ff; border-radius: 10px; }
+        .controls { margin: 20px auto; width: 600px; background: #222; padding: 15px; border-radius: 10px; }
+        label { display: block; margin: 10px 0 5px; font-size: 1.1em; }
+        input[type="range"] { width: 100%; accent-color: #0ff; }
+        .info { margin-top: 15px; font-size: 1.1em; line-height: 1.5; }
+        button { padding: 10px 20px; font-size: 1.1em; background: #0ff; color: #111; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Mô phỏng Gyroscope – Hiệu ứng Coriolis</h1>
+    <p style="color:#aaa;">(Dùng trong dự án DashCam – MPU trên STM32 Nucleo F401)</p>
+
+    <canvas id="canvas" width="800" height="500"></canvas>
+
+    <div class="controls">
+        <label>Vận tốc dao động (Vibration Speed): <span id="vibVal">5</span></label>
+        <input type="range" id="vib" min="1" max="15" value="5">
+
+        <label>Tốc độ xoay (°/s) – Rotation Speed: <span id="rotVal">0</span></label>
+        <input type="range" id="rot" min="-180" max="180" value="0">
+
+        <button onclick="resetDemo()">Reset</button>
+        <button onclick="togglePause()">⏸️ Tạm dừng / Tiếp tục</button>
+    </div>
+
+    <div class="info">
+        <strong>Hiệu ứng Coriolis:</strong><br>
+        <span id="formula">F_coriolis = -2m (ω × v)</span><br>
+        Khi vật dao động theo X mà bị xoay (ω), nó bị đẩy vuông góc theo Y.<br>
+        <strong>Chip MPU đo lực đẩy này → tính ra tốc độ xoay (°/s)</strong>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let angle = 0;
+        let paused = false;
+
+        function draw() {
+            if (paused) return requestAnimationFrame(draw);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const vibSpeed = parseFloat(document.getElementById('vib').value);
+            const rotSpeed = parseFloat(document.getElementById('rot').value);
+
+            // Update display
+            document.getElementById('vibVal').textContent = vibSpeed;
+            document.getElementById('rotVal').textContent = rotSpeed;
+
+            // 1. Vẽ khung MEMS (cấu trúc cố định)
+            ctx.strokeStyle = '#555';
+            ctx.lineWidth = 20;
+            ctx.beginPath();
+            ctx.rect(cx - 180, cy - 120, 360, 240);
+            ctx.stroke();
+
+            // 2. Vẽ proof mass (khối dao động)
+            const vibX = Math.sin(angle) * 80;           // dao động theo X
+            const coriolisY = (rotSpeed / 30) * Math.cos(angle) * 60; // lực Coriolis vuông góc
+
+            ctx.save();
+            ctx.translate(cx + vibX, cy + coriolisY);
+            
+            // proof mass
+            ctx.fillStyle = '#0ff';
+            ctx.fillRect(-30, -30, 60, 60);
+            
+            // sense fingers (ngón tay)
+            ctx.fillStyle = '#0f0';
+            for (let i = -25; i <= 25; i += 12) {
+                ctx.fillRect(-50, i, 20, 8);
+                ctx.fillRect(30, i, 20, 8);
+            }
+            ctx.restore();
+
+            // 3. Vector vận tốc (v - dao động ngang)
+            ctx.strokeStyle = '#ff0';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx + vibX - 60, cy + coriolisY);
+            ctx.lineTo(cx + vibX + 60, cy + coriolisY);
+            ctx.stroke();
+            ctx.fillStyle = '#ff0';
+            ctx.fillText('v (dao động)', cx + vibX + 70, cy + coriolisY - 10);
+
+            // 4. Vector xoay (ω)
+            ctx.strokeStyle = '#f0f';
+            ctx.beginPath();
+            ctx.arc(cx - 220, cy - 180, 40, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = '#f0f';
+            ctx.fillText('ω (xoay)', cx - 270, cy - 170);
+
+            // 5. Vector lực Coriolis (vuông góc)
+            if (Math.abs(rotSpeed) > 5) {
+                ctx.strokeStyle = '#0f0';
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(cx + vibX, cy + coriolisY - 60);
+                ctx.lineTo(cx + vibX, cy + coriolisY + 60);
+                ctx.stroke();
+                ctx.fillStyle = '#0f0';
+                ctx.fillText('F_coriolis (lực vuông góc)', cx + vibX + 20, cy + coriolisY - 70);
+            }
+
+            // Tăng góc
+            angle += vibSpeed * 0.08;
+
+            requestAnimationFrame(draw);
+        }
+
+        function resetDemo() {
+            document.getElementById('rot').value = 0;
+            angle = 0;
+        }
+
+        function togglePause() {
+            paused = !paused;
+            if (!paused) draw();
+        }
+
+        // Bắt đầu
+        draw();
+
+        // Cập nhật realtime
+        document.getElementById('vib').addEventListener('input', () => {});
+        document.getElementById('rot').addEventListener('input', () => {});
+    </script>
+</body>
+</html>

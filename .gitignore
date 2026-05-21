@@ -6,6 +6,7 @@ Debug/
 Release/
 build/
 dist/
+_pdf_extract_slide16/
 *.log
 *.o
 *.d

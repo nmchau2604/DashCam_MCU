@@ -67,30 +67,62 @@ Diem can danh gia: project hien tai da dung I2C/UART dung cho bring-up MPU6050, 
 
 ### 3.2 Lop firmware MCU
 
-Trong design muc tieu, MCU co cac module:
+Trong design muc tieu, MCU co cac module. Khi hoc RTOS trong giai doan nay,
+can tach 2 nhom uu tien:
+
+- Primary data path: doc MPU6050, tao `imu_payload_t`, va tra IMU/status cho
+  SoC qua SPI. Day la luong can lam chac truoc.
+- Supporting path: debug, watchdog, brown-out, error log. Cac task nay van quan
+  trong trong san pham, nhung trong giai doan hoc nay duoc xep uu tien thap hon
+  de khong lam mo duong IMU -> SoC.
 
 ```mermaid
 flowchart TB
-    SENSOR[mcu_sensor_task.c] --> CACHE[IMU cache]
-    COMM[mcu_comm_task.c] --> CACHE
-    COMM --> WDG[mcu_watchdog.c]
-    WDG --> RESET_SOC[Reset SoC qua GPIO]
-    BOD[mcu_brownout.c] --> RESET_SOC
-    BOD --> LOG[mcu_error_logger.c]
+    subgraph PRIMARY[Primary IMU data path]
+        IMU[MPU6050] --> SENSOR[mcu_sensor_task.c]
+        SENSOR --> CACHE[imu_payload_t / IMU cache]
+        CACHE --> COMM[mcu_comm_task.c]
+        COMM --> SPI[SPI response to SoC]
+    end
+
+    subgraph SUPPORT[Supporting low-priority tasks]
+        DBG[debug_task]
+        WDG[mcu_watchdog.c]
+        BOD[mcu_brownout.c]
+        LOG[mcu_error_logger.c]
+        NVM[NVM / internal flash]
+    end
+
+    SENSOR -. optional debug view .-> DBG
+    COMM --> WDG
     WDG --> LOG
-    LOG --> NVM[NVM / internal flash]
+    BOD --> LOG
+    LOG --> NVM
+    WDG --> RESET_SOC[Reset SoC qua GPIO]
+    BOD --> RESET_SOC
 ```
 
 Y nghia tung module:
 
-- `mcu_sensor_task.c`: doc MPU6050 qua I2C va cap nhat IMU cache.
-- `mcu_comm_task.c`: dong vai SPI slave, nhan command tu SoC va tra response.
-- `mcu_watchdog.c`: nhan heartbeat tu SoC va reset SoC neu heartbeat qua som hoac qua tre.
-- `mcu_brownout.c`: theo doi dien ap, canh bao hoac thong bao shutdown khi VDD xuong thap.
-- `mcu_error_logger.c`: ghi reset reason va thong tin loi vao NVM theo circular buffer.
+- `mcu_comm_task.c`: high priority trong data path; dong vai SPI slave,
+  nhan `CMD_READ_IMU`/status tu SoC va tra response kip thoi.
+- `mcu_sensor_task.c`: high/medium priority; doc MPU6050 qua I2C dinh ky va
+  cap nhat `imu_payload_t`/IMU cache cho `mcu_comm_task.c`.
+- `debug_task`: low priority; chi de quan sat trong bring-up/SEGGER/UART, khong
+  phai product data path.
+- `mcu_watchdog.c`: low priority trong lo trinh hoc hien tai; van la module san
+  pham de nhan heartbeat tu SoC va reset SoC neu heartbeat qua som hoac qua tre.
+- `mcu_brownout.c`: low priority trong lo trinh hoc hien tai; theo doi dien ap,
+  canh bao hoac thong bao shutdown khi VDD xuong thap.
+- `mcu_error_logger.c`: low priority trong lo trinh hoc hien tai; ghi reset
+  reason va thong tin loi vao NVM theo circular buffer.
 - `spi_protocol.h`: dinh nghia packet chung giua SoC va MCU.
 
 Phan ban dang lam hien tai nam o phan dau cua `mcu_sensor_task.c`: khoi tao MPU6050, doc 14 byte sensor, ghep thanh gia tri raw, quy doi ra don vi vat ly, roi quan sat qua UART. Trong project bring-up, cac buoc nay dang nam truc tiep trong `Core/Src/main.c`.
+
+Huong hoc RTOS trong 1 tuan se tam thoi dat `debug_task`, watchdog, brown-out va
+error log o lop supporting. Khong bo cac module nay; chi chua cho chung chen vao
+luc ban dang xay nen tang IMU data path.
 
 ### 3.3 Lop SoC Linux
 
@@ -155,7 +187,14 @@ sequenceDiagram
     SPI-->>SoC: IMU data
 ```
 
-Trong luong muc tieu nay, phan ban da lam la nen mong cho `Sensor->IMU->Cache`. Phan chua co trong project bring-up la cache chuan `imu_payload_t`, SPI slave task, command parser, CRC response, va scheduler/task separation.
+Trong luong muc tieu nay, `CMD_READ_IMU` la duong chinh de SoC lay du lieu IMU
+tu MCU. Phan ban da lam la nen mong cho `Sensor->IMU->Cache`. Phan chua co trong
+project bring-up la cache chuan `imu_payload_t`, SPI slave task, command parser,
+CRC response, va scheduler/task separation.
+
+Trong thiet ke RTOS, `mcu_comm_task.c` va `mcu_sensor_task.c` la 2 task can duoc
+uu tien truoc khi them cac service phu. `debug_task` chi doc/format du lieu de
+quan sat, va khong duoc lam cham duong `CMD_READ_IMU`.
 
 ### 4.3 Luong GPS moi tren SoC
 
@@ -284,7 +323,7 @@ Phan hien tai trong `main.c` dang lam tot muc 1-3:
 - Doc burst 14 byte tu `0x3B`.
 - In UART theo fixed-point de tranh loi `%f` cua newlib-nano.
 
-Phan chua phai muc tieu san pham:
+Phan chua phai muc tieu san pham trong giai doan hien tai:
 
 - Chua co FreeRTOS task that su trong project `DC_MCU_MPU`.
 - Chua co SPI slave trong project bring-up.
@@ -293,7 +332,11 @@ Phan chua phai muc tieu san pham:
 - Chua co watchdog/brown-out/error log trong firmware STM32 project hien tai.
 - GPS khong nam trong pham vi MCU bring-up nua; GPS se la mot nhanh SoC-side driver rieng.
 
-Do do, khi giai thich "MCU trong dash cam", can noi ro: ban dang xay nen tang doc sensor. Neu nen tang nay sai, cac lop sau se sai theo; nhung viec ban doc duoc MPU6050 qua UART chua dong nghia la MCU da du san sang lam supervisor san pham.
+Do do, khi giai thich "MCU trong dash cam", can noi ro: ban dang xay nen tang
+doc sensor va duong tra du lieu cho SoC. Neu nen tang nay sai, cac lop sau se
+sai theo; nhung viec ban doc duoc MPU6050 qua UART chua dong nghia la MCU da du
+san sang lam supervisor san pham. Watchdog, brown-out va error log van la mot
+phan cua kien truc san pham, nhung se di sau khi IMU/SPI data path da chac.
 
 ## 9. Diem can phan tich va danh gia
 
@@ -346,16 +389,18 @@ Lien he phan cua ban: `MPU6050_PrintUART()` la ong kinh debug. Khi tich hop, pha
 
 ## 10. Huong tich hop tiep theo
 
-Duong di hop ly tu bring-up sang kien truc muc tieu:
+Duong di hop ly tu bring-up sang kien truc muc tieu, theo uu tien hoc RTOS hien
+tai:
 
 1. Tach driver MPU6050 ra file rieng, vi du `mpu6050_driver.c/.h`.
 2. Tao API tra raw payload phu hop `imu_payload_t`, hoac API tra scaled value neu SoC can don vi vat ly.
-3. Thay UART print bang sensor cache co co che bao ve du lieu.
-4. Dua vong doc sensor thanh periodic task hoac timer-driven loop.
-5. Them SPI slave command path theo `spi_protocol.h`.
-6. Cho SoC doc `CMD_READ_IMU` va verify CRC.
-7. Sau khi IMU on dinh, tich hop watchdog, brown-out, error log cho MCU path.
-8. Song song voi MCU path, thiet ke GPS driver/LibGPS tren SoC de thay cho `gpsd`.
+3. Tao `mcu_sensor_task.c` doc MPU6050 dinh ky va cap nhat sensor cache.
+4. Tao `mcu_comm_task.c`/SPI slave command path theo `spi_protocol.h`.
+5. Cho SoC doc `CMD_READ_IMU` va verify CRC.
+6. Them `debug_task` low priority de quan sat, nhung khong dung no lam data path san pham.
+7. Khi vao Synchronization/Mutual Exclusion, bao ve IMU cache giua sensor task va comm task.
+8. Sau khi IMU/SPI data path on dinh, tich hop watchdog, brown-out, error log cho MCU path.
+9. Song song voi MCU path, thiet ke GPS driver/LibGPS tren SoC de thay cho `gpsd`.
 
 Thu tu nay giu cho debug de hon: moi lan chi them mot lop rui ro. Neu them SPI, RTOS, watchdog va GPS driver cung luc, khi he thong sai se rat kho biet sai o dau. Tach GPS sang SoC-side stack giup ban co hai bai hoc ro rang: MCU sensor/supervision va Linux GPS driver.
 

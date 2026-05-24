@@ -7,6 +7,9 @@ Release/
 build/
 dist/
 _pdf_extract_slide16/
+_pdf_extract_Rtos_slide8/
+_pdf_extract_Rtosslide8/
+04_Input/RTOS
 *.log
 *.o
 *.d

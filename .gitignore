@@ -20,3 +20,5 @@ _pdf_extract_Rtosslide8/
 *.elf
 *.bin
 *.hex
+**/.settings/com.st.stm32cube.ide.mcu.sfrview.prefs
+03_Developer/01_Workspace/Retest_001Tasks/ThirdParty/SEGGER/RTT/Syscalls/

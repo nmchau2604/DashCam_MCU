@@ -23,6 +23,7 @@
 /* USER CODE BEGIN Includes */
 #include "FreeRTOS.h"
 #include "task.h"
+#include "SEGGER_SYSVIEW.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -94,8 +95,16 @@ int main(void)
   MX_GPIO_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  xTaskCreate(Task1_Handler, "Task1", 128, NULL, 1, &task1Handle);
-  xTaskCreate(Task2_Handler, "Task2", 128, NULL, 1, &task2Handle);
+
+  CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk; // unlock/enable trace block
+  DWT->CYCCNT = 0;                                // reset cycle counter
+  DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;            // start cycle counter
+
+  SEGGER_SYSVIEW_Conf();
+  SEGGER_SYSVIEW_Start();
+
+  xTaskCreate(Task1_Handler, "Task1", 256, NULL, 1, &task1Handle);
+  xTaskCreate(Task2_Handler, "Task2", 256, NULL, 1, &task2Handle);
 
   vTaskStartScheduler();
   /* USER CODE END 2 */
@@ -244,6 +253,17 @@ static void Task2_Handler(void *argument)
     {
         task2Counter++;
         vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+
+void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
+{
+    (void)xTask;
+    (void)pcTaskName;
+
+    taskDISABLE_INTERRUPTS();
+    while (1)
+    {
     }
 }
 /* USER CODE END 4 */

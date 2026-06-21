@@ -46,7 +46,7 @@ extern uint32_t SystemCoreClock;
 #define configUSE_IDLE_HOOK                     0
 #define configUSE_TICK_HOOK                     0
 #define configUSE_MALLOC_FAILED_HOOK            0
-#define configCHECK_FOR_STACK_OVERFLOW          0
+#define configCHECK_FOR_STACK_OVERFLOW          2
 
 /* Software timers are not needed for the first two-task retest. */
 #define configUSE_TIMERS                        0
@@ -91,5 +91,7 @@ extern uint32_t SystemCoreClock;
 #define vPortSVCHandler     SVC_Handler
 #define xPortPendSVHandler  PendSV_Handler
 #define xPortSysTickHandler SysTick_Handler
+
+#include "SEGGER_SYSVIEW_FreeRTOS.h"
 
 #endif /* FREERTOS_CONFIG_H */

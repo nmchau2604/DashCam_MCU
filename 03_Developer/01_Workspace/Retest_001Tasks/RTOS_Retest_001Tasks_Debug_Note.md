@@ -254,11 +254,14 @@ Confirmed working:
 
 ## Next Step
 
-The next step is to integrate SEGGER SystemView into this same retest project.
+SEGGER SystemView integration was continued in:
+
+```text
+RTOS_SystemView_PostMortem_STLINK_Note.md
+```
 
 Expected learning target:
 
 ```text
 Use SystemView to observe task switching, SysTick events, and scheduler behavior.
 ```
-

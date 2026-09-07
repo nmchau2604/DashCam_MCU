@@ -1,0 +1,241 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="100%" height="100%" style="background:#0f141c; font-family:'Segoe UI', -apple-system, sans-serif;">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#00e676"/>
+    </linearGradient>
+    <linearGradient id="cardGrad1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a2332"/>
+      <stop offset="100%" stop-color="#141a24"/>
+    </linearGradient>
+    <linearGradient id="accentCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#00b0ff"/>
+    </linearGradient>
+    <linearGradient id="accentAmber" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffb300"/>
+      <stop offset="100%" stop-color="#ff8f00"/>
+    </linearGradient>
+    <linearGradient id="accentPurple" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#b388ff"/>
+      <stop offset="100%" stop-color="#7c4dff"/>
+    </linearGradient>
+    <linearGradient id="accentGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00e676"/>
+      <stop offset="100%" stop-color="#00c853"/>
+    </linearGradient>
+
+    <!-- Filters -->
+    <filter id="glowCyan" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <filter id="glowAmber" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <!-- Title Banner -->
+  <text x="600" y="48" fill="url(#headerGrad)" font-size="26" font-weight="bold" text-anchor="middle" letter-spacing="1">
+    LUỒNG CHẠY CHI TIẾT CỦA PENDSV_HANDLER (CONTEXT SWITCHING)
+  </text>
+  <text x="600" y="74" fill="#90a4ae" font-size="14" text-anchor="middle">
+    Cơ chế tráo đổi ngữ cảnh giữa Task A và Task B trên vi xử lý ARM Cortex-M4 (port.c)
+  </text>
+
+  <!-- ================= STAGE 1: HARDWARE AUTO-STACKING ================= -->
+  <g transform="translate(40, 110)">
+    <rect width="210" height="420" rx="12" fill="url(#cardGrad1)" stroke="#00e5ff" stroke-width="1.5"/>
+    <circle cx="30" cy="30" r="16" fill="#00e5ff" fill-opacity="0.2"/>
+    <text x="30" y="36" fill="#00e5ff" font-size="16" font-weight="bold" text-anchor="middle">1</text>
+    <text x="56" y="28" fill="#ffffff" font-size="14" font-weight="bold">PHẦN CỨNG TỰ LƯU</text>
+    <text x="56" y="44" fill="#00e5ff" font-size="11">Hardware Stacking</text>
+    <line x1="16" y1="58" x2="194" y2="58" stroke="#263238" stroke-width="1"/>
+
+    <text x="16" y="80" fill="#b0bec5" font-size="12">Khi ngắt PendSV được CPU chấp nhận:</text>
+    
+    <!-- Stack Box -->
+    <g transform="translate(20, 100)">
+      <rect width="170" height="200" rx="6" fill="#0d131a" stroke="#00e5ff" stroke-dasharray="3,3"/>
+      <text x="85" y="24" fill="#80deea" font-size="12" font-weight="bold" text-anchor="middle">STACK CỦA TASK A (PSP)</text>
+      
+      <rect x="15" y="38" width="140" height="24" rx="4" fill="#006064"/>
+      <text x="85" y="54" fill="#e0f7fa" font-size="11" text-anchor="middle">xPSR</text>
+      <rect x="15" y="66" width="140" height="24" rx="4" fill="#006064"/>
+      <text x="85" y="82" fill="#e0f7fa" font-size="11" text-anchor="middle">PC (Return Addr)</text>
+      <rect x="15" y="94" width="140" height="24" rx="4" fill="#006064"/>
+      <text x="85" y="110" fill="#e0f7fa" font-size="11" text-anchor="middle">LR, R12</text>
+      <rect x="15" y="122" width="140" height="24" rx="4" fill="#006064"/>
+      <text x="85" y="138" fill="#e0f7fa" font-size="11" text-anchor="middle">R3, R2, R1, R0</text>
+      
+      <text x="85" y="175" fill="#4dd0e1" font-size="11" text-anchor="middle">⚡ Tự động đẩy vào PSP</text>
+    </g>
+
+    <text x="16" y="330" fill="#eceff1" font-size="11" font-weight="bold">Đặc điểm:</text>
+    <text x="16" y="350" fill="#90a4ae" font-size="11">• CPU tự đẩy 8 thanh ghi.</text>
+    <text x="16" y="370" fill="#90a4ae" font-size="11">• Chuyển sang Handler Mode.</text>
+    <text x="16" y="390" fill="#90a4ae" font-size="11">• Nhảy vào xPortPendSVHandler.</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 255 320 L 275 320" stroke="#00e5ff" stroke-width="2.5" marker-end="url(#arrCyan)" fill="none"/>
+
+  <!-- ================= STAGE 2: SOFTWARE SAVE ================= -->
+  <g transform="translate(275, 110)">
+    <rect width="210" height="420" rx="12" fill="url(#cardGrad1)" stroke="#ffb300" stroke-width="1.5"/>
+    <circle cx="30" cy="30" r="16" fill="#ffb300" fill-opacity="0.2"/>
+    <text x="30" y="36" fill="#ffb300" font-size="16" font-weight="bold" text-anchor="middle">2</text>
+    <text x="56" y="28" fill="#ffffff" font-size="14" font-weight="bold">PHẦN MỀM LƯU NỐT</text>
+    <text x="56" y="44" fill="#ffb300" font-size="11">Software Context Save</text>
+    <line x1="16" y1="58" x2="194" y2="58" stroke="#263238" stroke-width="1"/>
+
+    <text x="16" y="80" fill="#b0bec5" font-size="12">Code Assembly trong port.c:</text>
+
+    <!-- Code Block -->
+    <rect x="15" y="95" width="180" height="90" rx="6" fill="#0d131a" stroke="#ffb300" stroke-opacity="0.3"/>
+    <text x="24" y="115" fill="#ffe082" font-family="Consolas, monospace" font-size="10">mrs r0, psp</text>
+    <text x="24" y="132" fill="#ffe082" font-family="Consolas, monospace" font-size="10">stmdb r0!, {r4-r11, r14}</text>
+    <text x="24" y="150" fill="#ffe082" font-family="Consolas, monospace" font-size="10">str r0, [r2] ; save PSP</text>
+    <text x="24" y="168" fill="#ffb300" font-family="Consolas, monospace" font-size="10">; -> pxTopOfStack</text>
+
+    <!-- TCB Block -->
+    <g transform="translate(15, 200)">
+      <rect width="180" height="110" rx="6" fill="#1e272e" stroke="#ffb300" stroke-width="1"/>
+      <text x="90" y="22" fill="#ffca28" font-size="12" font-weight="bold" text-anchor="middle">TCB CỦA TASK A</text>
+      <rect x="12" y="34" width="156" height="32" rx="4" fill="#ff8f00" fill-opacity="0.2" stroke="#ff8f00"/>
+      <text x="90" y="54" fill="#fff8e1" font-size="11" text-anchor="middle">pxTopOfStack = r0 (PSP)</text>
+      <text x="90" y="86" fill="#b0bec5" font-size="10" text-anchor="middle">Lưu đỉnh stack mới vào TCB</text>
+    </g>
+
+    <text x="16" y="340" fill="#eceff1" font-size="11" font-weight="bold">Kết quả:</text>
+    <text x="16" y="360" fill="#90a4ae" font-size="11">• Toàn bộ 16 thanh ghi Task A</text>
+    <text x="16" y="378" fill="#90a4ae" font-size="11">  đã nằm trọn trong stack riêng.</text>
+    <text x="16" y="396" fill="#90a4ae" font-size="11">• TCB Task A đã nắm giữ con trỏ.</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 490 320 L 510 320" stroke="#ffb300" stroke-width="2.5" fill="none"/>
+
+  <!-- ================= STAGE 3: SCHEDULER SWAP ================= -->
+  <g transform="translate(510, 110)">
+    <rect width="180" height="420" rx="12" fill="url(#cardGrad1)" stroke="#b388ff" stroke-width="2"/>
+    <circle cx="30" cy="30" r="16" fill="#b388ff" fill-opacity="0.2"/>
+    <text x="30" y="36" fill="#b388ff" font-size="16" font-weight="bold" text-anchor="middle">3</text>
+    <text x="56" y="28" fill="#ffffff" font-size="14" font-weight="bold">TRÁO TCB</text>
+    <text x="56" y="44" fill="#b388ff" font-size="11">Scheduler Switch</text>
+    <line x1="16" y1="58" x2="164" y2="58" stroke="#263238" stroke-width="1"/>
+
+    <text x="16" y="85" fill="#b0bec5" font-size="11">Gọi hàm C của Kernel:</text>
+    <rect x="12" y="98" width="156" height="34" rx="4" fill="#311b92" stroke="#7c4dff"/>
+    <text x="90" y="119" fill="#ede7f6" font-family="Consolas, monospace" font-size="10" font-weight="bold" text-anchor="middle">vTaskSwitchContext()</text>
+
+    <!-- Pointer Swap Animation -->
+    <g transform="translate(15, 150)">
+      <rect width="150" height="150" rx="8" fill="#131924" stroke="#b388ff" stroke-dasharray="2,2"/>
+      <text x="75" y="24" fill="#d1c4e9" font-size="11" font-weight="bold" text-anchor="middle">pxCurrentTCB</text>
+      
+      <!-- Old Task A -->
+      <rect x="15" y="40" width="120" height="30" rx="4" fill="#37474f"/>
+      <text x="75" y="60" fill="#90a4ae" font-size="11" text-anchor="middle" text-decoration="line-through">TCB_Task_A</text>
+      
+      <text x="75" y="92" fill="#b388ff" font-size="16" font-weight="bold" text-anchor="middle">⬇ TRÁO</text>
+      
+      <!-- New Task B -->
+      <rect x="15" y="105" width="120" height="32" rx="4" fill="#6200ea"/>
+      <text x="75" y="126" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">TCB_Task_B ✅</text>
+    </g>
+
+    <text x="16" y="335" fill="#eceff1" font-size="11" font-weight="bold">Quy luật:</text>
+    <text x="16" y="355" fill="#d1c4e9" font-size="11">• Chọn task có Priority</text>
+    <text x="16" y="375" fill="#d1c4e9" font-size="11">  cao nhất trong Ready List.</text>
+    <text x="16" y="395" fill="#d1c4e9" font-size="11">• Con trỏ đổi sang Task B!</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <path d="M 695 320 L 715 320" stroke="#b388ff" stroke-width="2.5" fill="none"/>
+
+  <!-- ================= STAGE 4: SOFTWARE RESTORE ================= -->
+  <g transform="translate(715, 110)">
+    <rect width="210" height="420" rx="12" fill="url(#cardGrad1)" stroke="#00e676" stroke-width="1.5"/>
+    <circle cx="30" cy="30" r="16" fill="#00e676" fill-opacity="0.2"/>
+    <text x="30" y="36" fill="#00e676" font-size="16" font-weight="bold" text-anchor="middle">4</text>
+    <text x="56" y="28" fill="#ffffff" font-size="14" font-weight="bold">PHỤC HỒI NỬA ĐẦU</text>
+    <text x="56" y="44" fill="#00e676" font-size="11">Software Context Restore</text>
+    <line x1="16" y1="58" x2="194" y2="58" stroke="#263238" stroke-width="1"/>
+
+    <text x="16" y="80" fill="#b0bec5" font-size="12">Code Assembly trong port.c:</text>
+
+    <!-- Code Block -->
+    <rect x="15" y="95" width="180" height="100" rx="6" fill="#0d131a" stroke="#00e676" stroke-opacity="0.3"/>
+    <text x="24" y="115" fill="#a7ffeb" font-family="Consolas, monospace" font-size="10">ldr r1, =pxCurrentTCB</text>
+    <text x="24" y="132" fill="#a7ffeb" font-family="Consolas, monospace" font-size="10">ldr r0, [r1] ; Task B</text>
+    <text x="24" y="150" fill="#a7ffeb" font-family="Consolas, monospace" font-size="10">ldmia r0!, {r4-r11, r14}</text>
+    <text x="24" y="168" fill="#a7ffeb" font-family="Consolas, monospace" font-size="10">msr psp, r0  ; update PSP</text>
+    <text x="24" y="185" fill="#69f0ae" font-family="Consolas, monospace" font-size="10">bx r14       ; Return!</text>
+
+    <!-- TCB Block Task B -->
+    <g transform="translate(15, 205)">
+      <rect width="180" height="105" rx="6" fill="#1b2e25" stroke="#00e676" stroke-width="1"/>
+      <text x="90" y="22" fill="#69f0ae" font-size="12" font-weight="bold" text-anchor="middle">STACK CỦA TASK B</text>
+      <text x="90" y="45" fill="#e8f5e9" font-size="11" text-anchor="middle">Bung R4 - R11 ra CPU</text>
+      <rect x="15" y="58" width="150" height="30" rx="4" fill="#004d40"/>
+      <text x="90" y="78" fill="#b9f6ca" font-size="11" font-weight="bold" text-anchor="middle">PSP = Đỉnh Stack Task B</text>
+    </g>
+
+    <text x="16" y="340" fill="#eceff1" font-size="11" font-weight="bold">Thực hiện lệnh bx r14:</text>
+    <text x="16" y="360" fill="#90a4ae" font-size="11">• r14 mang giá trị EXC_RETURN.</text>
+    <text x="16" y="378" fill="#90a4ae" font-size="11">• Ra hiệu cho phần cứng biết</text>
+    <text x="16" y="396" fill="#90a4ae" font-size="11">  rằng đã xong ngắt PendSV.</text>
+  </g>
+
+  <!-- Arrow 4 -> 5 -->
+  <path d="M 930 320 L 950 320" stroke="#00e676" stroke-width="2.5" fill="none"/>
+
+  <!-- ================= STAGE 5: HARDWARE RESTORE & RESUME ================= -->
+  <g transform="translate(950, 110)">
+    <rect width="210" height="420" rx="12" fill="url(#cardGrad1)" stroke="#00e5ff" stroke-width="1.5"/>
+    <circle cx="30" cy="30" r="16" fill="#00e5ff" fill-opacity="0.2"/>
+    <text x="30" y="36" fill="#00e5ff" font-size="16" font-weight="bold" text-anchor="middle">5</text>
+    <text x="56" y="28" fill="#ffffff" font-size="14" font-weight="bold">BUNG NỐT VÀ CHẠY</text>
+    <text x="56" y="44" fill="#00e5ff" font-size="11">Hardware Unstacking</text>
+    <line x1="16" y1="58" x2="194" y2="58" stroke="#263238" stroke-width="1"/>
+
+    <text x="16" y="80" fill="#b0bec5" font-size="12">Phần cứng ARM tự động bung:</text>
+
+    <!-- Stack Box -->
+    <g transform="translate(20, 100)">
+      <rect width="170" height="200" rx="6" fill="#0d131a" stroke="#00e5ff" stroke-dasharray="3,3"/>
+      <text x="85" y="24" fill="#80deea" font-size="12" font-weight="bold" text-anchor="middle">BUNG TỪ PSP RA CPU</text>
+      
+      <rect x="15" y="38" width="140" height="24" rx="4" fill="#004d40"/>
+      <text x="85" y="54" fill="#b9f6ca" font-size="11" text-anchor="middle">R0, R1, R2, R3</text>
+      <rect x="15" y="66" width="140" height="24" rx="4" fill="#004d40"/>
+      <text x="85" y="82" fill="#b9f6ca" font-size="11" text-anchor="middle">R12, LR</text>
+      <rect x="15" y="94" width="140" height="24" rx="4" fill="#00b0ff"/>
+      <text x="85" y="110" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">PC (Điểm chạy tiếp) 🎯</text>
+      <rect x="15" y="122" width="140" height="24" rx="4" fill="#004d40"/>
+      <text x="85" y="138" fill="#b9f6ca" font-size="11" text-anchor="middle">xPSR</text>
+      
+      <text x="85" y="175" fill="#4dd0e1" font-size="11" text-anchor="middle">⚡ Tự bung vào Core Registers</text>
+    </g>
+
+    <text x="16" y="330" fill="#00e5ff" font-size="13" font-weight="bold">🎉 TASK B CHẠY TIẾP!</text>
+    <text x="16" y="355" fill="#90a4ae" font-size="11">• CPU chuyển sang Thread Mode.</text>
+    <text x="16" y="375" fill="#90a4ae" font-size="11">• Con trỏ PC nhảy đúng vào dòng</text>
+    <text x="16" y="395" fill="#90a4ae" font-size="11">  code Task B từng bị tạm dừng!</text>
+  </g>
+
+  <!-- Bottom Key Summary Footer -->
+  <g transform="translate(40, 555)">
+    <rect width="1120" height="95" rx="10" fill="#141c26" stroke="#263238"/>
+    <text x="24" y="30" fill="#ffca28" font-size="13" font-weight="bold">💡 NGUYÊN TẮC VÀNG CẦN NHỚ VỀ PENDSV:</text>
+    <text x="24" y="52" fill="#cfd8dc" font-size="12">
+      1. <tspan fill="#00e5ff" font-weight="bold">Phần cứng (Hardware)</tspan> chịu trách nhiệm 8 thanh ghi: <tspan fill="#80deea">R0-R3, R12, LR, PC, xPSR</tspan> khi vào và ra ngắt.
+    </text>
+    <text x="24" y="74" fill="#cfd8dc" font-size="12">
+      2. <tspan fill="#ffb300" font-weight="bold">Phần mềm (FreeRTOS)</tspan> chịu trách nhiệm 8 thanh ghi: <tspan fill="#ffe082">R4-R11</tspan> + cập nhật con trỏ đỉnh stack <tspan fill="#ffe082">pxTopOfStack</tspan> vào TCB!
+    </text>
+  </g>
+</svg>

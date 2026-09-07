@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" style="background:#0b0f17; font-family:'Segoe UI', Consolas, sans-serif;">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f17" />
+      <stop offset="100%" stop-color="#141a24" />
+    </linearGradient>
+
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#00838f" stop-opacity="0.08" />
+    </linearGradient>
+
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e676" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#00701a" stop-opacity="0.08" />
+    </linearGradient>
+
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb300" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#c67c00" stop-opacity="0.08" />
+    </linearGradient>
+
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff5252" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#8e0000" stop-opacity="0.08" />
+    </linearGradient>
+
+    <!-- Marker Arrow -->
+    <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#00e5ff" />
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#00e676" />
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#ff5252" />
+    </marker>
+    <marker id="arrowGray" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#78909c" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="680" fill="url(#bgGrad)" />
+
+  <!-- Subtle Grid lines -->
+  <g stroke="#ffffff" stroke-opacity="0.02" stroke-width="1">
+    <line x1="0" y1="75" x2="1200" y2="75" />
+    <line x1="0" y1="365" x2="1200" y2="365" />
+    <line x1="0" y1="575" x2="1200" y2="575" />
+  </g>
+
+  <!-- ================= TOP HEADER ================= -->
+  <g transform="translate(40, 22)">
+    <rect x="0" y="0" width="4" height="40" fill="#00e5ff" rx="2" />
+    <text x="16" y="24" fill="#ffffff" font-size="20" font-weight="bold" letter-spacing="1">CHỦ ĐỀ 03: CƠ CHẾ DELAY &amp; ĐIỀU PHỐI THỜI GIAN TRONG FREERTOS</text>
+    <text x="16" y="42" fill="#78909c" font-size="12">Phân tích chuyên sâu: vTaskDelay() vs vTaskDelayUntil() | Hiện tượng Time Drift &amp; Kiến trúc SysTick Timer</text>
+  </g>
+  <rect x="980" y="28" width="180" height="28" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1" />
+  <text x="1070" y="46" fill="#00e5ff" font-size="11" font-weight="bold" text-anchor="middle">DashCam_MCU Project</text>
+
+  <!-- ================= SECTION 1: DETAILED TIMELINE COMPARISON ================= -->
+  <g transform="translate(30, 78)">
+    <rect x="0" y="0" width="1140" height="280" rx="12" fill="#131b26" stroke="#223042" stroke-width="1" />
+    <text x="22" y="26" fill="#00e5ff" font-size="13" font-weight="bold" letter-spacing="0.5">PHẦN 1: SO SÁNH TRỰC QUAN TIMELINE CƠ CHẾ DELAY</text>
+
+    <!-- ================= BOX LEFT: vTaskDelay ================= -->
+    <g transform="translate(18, 40)">
+      <rect x="0" y="0" width="538" height="225" rx="10" fill="#182230" stroke="#ff5252" stroke-width="1.2" stroke-opacity="0.6" />
+      
+      <!-- Box Header -->
+      <rect x="0" y="0" width="538" height="32" rx="10" fill="#20151c" />
+      <text x="16" y="21" fill="#ff5252" font-size="12" font-weight="bold">❌ vTaskDelay(10ms) - DELAY TƯƠNG ĐỐI (Relative Delay)</text>
+      
+      <!-- Code Snippet -->
+      <rect x="16" y="40" width="506" height="38" rx="5" fill="#0d131a" stroke="#2a3b4c" stroke-width="1" />
+      <text x="26" y="55" fill="#eceff1" font-size="9.5" font-family="Consolas">while(1) {</text>
+      <text x="36" y="70" fill="#80cbc4" font-size="9.5" font-family="Consolas">  read_mpu6050_sensor(); </text>
+      <text x="190" y="70" fill="#ff8a80" font-size="9.5" font-family="Consolas">vTaskDelay(pdMS_TO_TICKS(10));</text>
+      <text x="440" y="70" fill="#eceff1" font-size="9.5" font-family="Consolas">}</text>
+
+      <!-- Timeline Diagram -->
+      <text x="16" y="96" fill="#90a4ae" font-size="10" font-weight="bold">Biểu đồ xung nhịp thực thi trên CPU:</text>
+      
+      <!-- Time axis line -->
+      <line x1="20" y1="145" x2="515" y2="145" stroke="#475569" stroke-width="1.2" />
+      <polygon points="515,142 522,145 515,148" fill="#475569" />
+
+      <!-- Cycle 1 -->
+      <rect x="25" y="118" width="55" height="27" rx="3" fill="#00e5ff" />
+      <text x="52" y="135" fill="#0b0f17" font-size="9.5" font-weight="bold" text-anchor="middle">Exec(2ms)</text>
+
+      <rect x="80" y="118" width="150" height="27" rx="3" fill="url(#amberGrad)" stroke="#ffb300" stroke-width="1" />
+      <text x="155" y="135" fill="#ffb300" font-size="9.5" font-weight="bold" text-anchor="middle">Blocked (Cố định 10ms)</text>
+
+      <!-- Cycle 2 (Exec takes longer due to I2C retry) -->
+      <rect x="230" y="118" width="85" height="27" rx="3" fill="#00e5ff" />
+      <text x="272" y="135" fill="#0b0f17" font-size="9.5" font-weight="bold" text-anchor="middle">Exec(4ms I2C)</text>
+
+      <rect x="315" y="118" width="150" height="27" rx="3" fill="url(#amberGrad)" stroke="#ffb300" stroke-width="1" />
+      <text x="390" y="135" fill="#ffb300" font-size="9.5" font-weight="bold" text-anchor="middle">Blocked (Cố định 10ms)</text>
+
+      <!-- Cycle Brackets & Drift Warning -->
+      <path d="M 25 152 L 25 160 L 127 160 L 230 160 L 230 152" stroke="#ff5252" stroke-width="1.2" fill="none" />
+      <text x="127" y="172" fill="#ff8a80" font-size="9.5" font-weight="bold" text-anchor="middle">Chu kỳ 1 = 2 + 10 = 12ms</text>
+
+      <path d="M 230 152 L 230 160 L 347 160 L 465 160 L 465 152" stroke="#ff5252" stroke-width="1.2" fill="none" />
+      <text x="347" y="172" fill="#ff8a80" font-size="9.5" font-weight="bold" text-anchor="middle">Chu kỳ 2 = 4 + 10 = 14ms</text>
+
+      <!-- Bottom Note Box -->
+      <rect x="16" y="184" width="506" height="30" rx="4" fill="#2d1519" stroke="#7f1d1d" stroke-width="1" />
+      <text x="26" y="203" fill="#ffcdd2" font-size="9">⚠️ <tspan fill="#ff5252" font-weight="bold">Hậu quả Time Drift:</tspan> Tần số lấy mẫu dao động (71Hz ~ 83Hz). Bộ lọc tích phân góc nghiêng bị lệch tích lũy!</text>
+    </g>
+
+    <!-- ================= BOX RIGHT: vTaskDelayUntil ================= -->
+    <g transform="translate(584, 40)">
+      <rect x="0" y="0" width="538" height="225" rx="10" fill="#182230" stroke="#00e676" stroke-width="1.2" stroke-opacity="0.6" />
+      
+      <!-- Box Header -->
+      <rect x="0" y="0" width="538" height="32" rx="10" fill="#12251d" />
+      <text x="16" y="21" fill="#00e676" font-size="12" font-weight="bold">✅ vTaskDelayUntil(&amp;xLastWake, 10ms) - CHU KỲ TUYỆT ĐỐI (Periodic)</text>
+
+      <!-- Code Snippet -->
+      <rect x="16" y="40" width="506" height="38" rx="5" fill="#0d131a" stroke="#2a3b4c" stroke-width="1" />
+      <text x="26" y="55" fill="#80cbc4" font-size="9" font-family="Consolas">TickType_t xLast = xTaskGetTickCount();</text>
+      <text x="26" y="70" fill="#eceff1" font-size="9" font-family="Consolas">while(1) { <tspan fill="#80cbc4">read_mpu6050();</tspan> <tspan fill="#00e676">vTaskDelayUntil(&amp;xLast, pdMS_TO_TICKS(10));</tspan> }</text>
+
+      <!-- Timeline Diagram -->
+      <text x="16" y="96" fill="#90a4ae" font-size="10" font-weight="bold">Biểu đồ bù trừ thời gian tự động:</text>
+
+      <!-- Time axis line -->
+      <line x1="20" y1="145" x2="515" y2="145" stroke="#475569" stroke-width="1.2" />
+      <polygon points="515,142 522,145 515,148" fill="#475569" />
+
+      <!-- Cycle 1 -->
+      <rect x="25" y="118" width="45" height="27" rx="3" fill="#00e5ff" />
+      <text x="47" y="135" fill="#0b0f17" font-size="9" font-weight="bold" text-anchor="middle">Exec(2ms)</text>
+
+      <rect x="70" y="118" width="130" height="27" rx="3" fill="url(#greenGrad)" stroke="#00e676" stroke-width="1" />
+      <text x="135" y="135" fill="#00e676" font-size="9.5" font-weight="bold" text-anchor="middle">Blocked tự bù: 8ms</text>
+
+      <!-- Cycle 2 -->
+      <rect x="200" y="118" width="75" height="27" rx="3" fill="#00e5ff" />
+      <text x="237" y="135" fill="#0b0f17" font-size="9" font-weight="bold" text-anchor="middle">Exec(4ms)</text>
+
+      <rect x="275" y="118" width="100" height="27" rx="3" fill="url(#greenGrad)" stroke="#00e676" stroke-width="1" />
+      <text x="325" y="135" fill="#00e676" font-size="9.5" font-weight="bold" text-anchor="middle">Blocked tự bù: 6ms</text>
+
+      <!-- Cycle 3 preview -->
+      <rect x="375" y="118" width="45" height="27" rx="3" fill="#00e5ff" />
+      <text x="397" y="135" fill="#0b0f17" font-size="8.5" font-weight="bold" text-anchor="middle">Exec(2ms)</text>
+      <rect x="420" y="118" width="80" height="27" rx="3" fill="url(#greenGrad)" stroke="#00e676" stroke-width="1" />
+
+      <!-- Cycle Brackets & Perfect Period -->
+      <path d="M 25 152 L 25 160 L 112 160 L 200 160 L 200 152" stroke="#00e676" stroke-width="1.5" fill="none" />
+      <text x="112" y="172" fill="#69f0ae" font-size="9.5" font-weight="bold" text-anchor="middle">Chu kỳ 1 = ĐÚNG 10ms (100Hz)</text>
+
+      <path d="M 200 152 L 200 160 L 287 160 L 375 160 L 375 152" stroke="#00e676" stroke-width="1.5" fill="none" />
+      <text x="287" y="172" fill="#69f0ae" font-size="9.5" font-weight="bold" text-anchor="middle">Chu kỳ 2 = ĐÚNG 10ms (100Hz)</text>
+
+      <!-- Bottom Note Box -->
+      <rect x="16" y="184" width="506" height="30" rx="4" fill="#0d2618" stroke="#00701a" stroke-width="1" />
+      <text x="26" y="203" fill="#b9f6ca" font-size="9">⭐ <tspan fill="#00e676" font-weight="bold">Chuẩn Xác Tuyệt Đối:</tspan> FreeRTOS tự tính: <tspan font-family="Consolas">BlockTime = NextWakeTime - CurrentTick</tspan>, bảo đảm tần số lấy mẫu 100Hz không lệch 1us.</text>
+    </g>
+  </g>
+
+  <!-- ================= SECTION 2: KERNEL ARCHITECTURE & DATA STRUCTURES ================= -->
+  <g transform="translate(30, 375)">
+    <rect x="0" y="0" width="1140" height="195" rx="12" fill="#131b26" stroke="#223042" stroke-width="1" />
+    <text x="22" y="26" fill="#00e5ff" font-size="13" font-weight="bold" letter-spacing="0.5">PHẦN 2: BÊN DƯỚI KERNEL - CƠ CHẾ QUẢN LÝ TICK &amp; DANH SÁCH DELAY</text>
+
+    <!-- Card 1: pxDelayedTaskList & SysTick O(1) -->
+    <g transform="translate(18, 42)">
+      <rect x="0" y="0" width="350" height="138" rx="8" fill="#182230" stroke="#334155" stroke-width="1" />
+      <rect x="0" y="0" width="350" height="26" rx="8" fill="#1e293b" />
+      <text x="14" y="18" fill="#ffb300" font-size="11" font-weight="bold">1. DANH SÁCH pxDelayedTaskList (SẮP XẾP)</text>
+      
+      <text x="14" y="44" fill="#eceff1" font-size="9.5">• Danh sách liên kết đôi sắp xếp theo <tspan fill="#ffb300" font-weight="bold">xTimeToWake</tspan>.</text>
+      <text x="14" y="60" fill="#cfd8dc" font-size="9">• Node đầu danh sách luôn là Task sắp hết hạn sớm nhất.</text>
+      <text x="14" y="78" fill="#00e5ff" font-size="9" font-weight="bold">Độ phức tạp O(1) trong SysTick Handler:</text>
+      <text x="14" y="94" fill="#90a4ae" font-size="8.8">SysTick ngắt mỗi 1ms CHỈ so sánh biến toàn cục:</text>
+      
+      <rect x="12" y="102" width="326" height="24" rx="4" fill="#0f172a" />
+      <text x="20" y="118" fill="#81d4fa" font-size="8.8" font-family="Consolas">if (xTickCount &gt;= xNextTaskUnblockTime) unblock();</text>
+    </g>
+
+    <!-- Card 2: Tick Overflow / Wraparound Mechanism -->
+    <g transform="translate(395, 42)">
+      <rect x="0" y="0" width="350" height="138" rx="8" fill="#182230" stroke="#334155" stroke-width="1" />
+      <rect x="0" y="0" width="350" height="26" rx="8" fill="#1e293b" />
+      <text x="14" y="18" fill="#00e5ff" font-size="11" font-weight="bold">2. CƠ CHẾ TRÀN TICK (TICK OVERFLOW)</text>
+
+      <text x="14" y="44" fill="#eceff1" font-size="9.5">• Biến <tspan fill="#00e5ff" font-family="Consolas">xTickCount</tspan> (uint32_t) tràn sau ~49.7 ngày.</text>
+      <text x="14" y="60" fill="#cfd8dc" font-size="9">• Nếu <tspan font-family="Consolas">(TickCount + Delay) &lt; TickCount</tspan> (bị tràn số):</text>
+      <text x="24" y="75" fill="#ffd54f" font-size="9">FreeRTOS đưa task vào <tspan font-weight="bold">pxOverflowDelayedTaskList</tspan>!</text>
+      
+      <text x="14" y="95" fill="#cfd8dc" font-size="9">• Khi xTickCount chính thức tràn về 0:</text>
+      <rect x="12" y="102" width="326" height="24" rx="4" fill="#0f172a" />
+      <text x="20" y="118" fill="#a7ffeb" font-size="8.8" font-family="Consolas">taskSWITCH_DELAYED_LISTS(); // Đổi 2 con trỏ O(1)</text>
+    </g>
+
+    <!-- Card 3: Best Practice for DashCam_MCU -->
+    <g transform="translate(772, 42)">
+      <rect x="0" y="0" width="350" height="138" rx="8" fill="#182230" stroke="#334155" stroke-width="1" />
+      <rect x="0" y="0" width="350" height="26" rx="8" fill="#1e293b" />
+      <text x="14" y="18" fill="#00e676" font-size="11" font-weight="bold">3. NGUYÊN TẮC THIẾT KẾ CHO DASHCAM</text>
+
+      <text x="14" y="44" fill="#eceff1" font-size="9.5">• <tspan fill="#00e676" font-weight="bold">Luôn dùng pdMS_TO_TICKS(ms):</tspan></text>
+      <text x="24" y="59" fill="#90a4ae" font-size="9">Độc lập với cấu hình <tspan font-family="Consolas">configTICK_RATE_HZ</tspan> (100Hz hay 1kHz).</text>
+
+      <text x="14" y="77" fill="#eceff1" font-size="9.5">• <tspan fill="#ff8a80" font-weight="bold">Xử lý trễ Deadline (Missed Deadline):</tspan></text>
+      <text x="24" y="92" fill="#90a4ae" font-size="9">Nếu ExecTime &gt; Chu kỳ yêu cầu, vTaskDelayUntil() sẽ</text>
+      <text x="24" y="106" fill="#ffd54f" font-size="8.8">không Block mà chạy ngay lập tức để bù thời gian trễ.</text>
+
+      <text x="14" y="125" fill="#80cbc4" font-size="9" font-weight="bold">Áp dụng: Task đọc MPU6050 (100Hz) &amp; Task GPS (10Hz)</text>
+    </g>
+  </g>
+
+  <!-- ================= FOOTER / KEY TAKEAWAYS ================= -->
+  <g transform="translate(30, 585)">
+    <rect x="0" y="0" width="1140" height="75" rx="8" fill="#101721" stroke="#1e293b" stroke-width="1" />
+    <text x="20" y="24" fill="#00e5ff" font-size="11" font-weight="bold">💡 BÍ KÍP PHỎNG VẤN &amp; THỰC CHIẾN EMBEDDED RTOS (NHÌN LÀ NHỚ):</text>
+    <text x="20" y="44" fill="#b0bec5" font-size="10">1. <tspan fill="#ff5252" font-weight="bold">vTaskDelay()</tspan> dùng cho các tác vụ không yêu cầu chu kỳ khắt khe: nhấp nháy LED trạng thái, timeout chờ phản hồi WiFi/4G.</text>
+    <text x="20" y="62" fill="#b0bec5" font-size="10">2. <tspan fill="#00e676" font-weight="bold">vTaskDelayUntil()</tspan> là yêu cầu bắt buộc cho mọi vòng lặp điều khiển kín (Closed-loop control), lấy mẫu cảm biến IMU/ADC và bộ tính toán vị trí xe!</text>
+  </g>
+</svg>

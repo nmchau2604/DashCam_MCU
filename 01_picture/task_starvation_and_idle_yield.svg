@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" style="background:#0b0f17; font-family:'Segoe UI', Consolas, sans-serif;">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b0f17" />
+      <stop offset="100%" stop-color="#141a24" />
+    </linearGradient>
+
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#00838f" stop-opacity="0.08" />
+    </linearGradient>
+
+    <linearGradient id="greenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e676" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#00701a" stop-opacity="0.08" />
+    </linearGradient>
+
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffb300" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#c67c00" stop-opacity="0.08" />
+    </linearGradient>
+
+    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff5252" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#8e0000" stop-opacity="0.1" />
+    </linearGradient>
+
+    <!-- Marker Arrow -->
+    <marker id="arrowCyan" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#00e5ff" />
+    </marker>
+    <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#00e676" />
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#ff5252" />
+    </marker>
+    <marker id="arrowGray" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#78909c" />
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="680" fill="url(#bgGrad)" />
+
+  <!-- Subtle Grid lines -->
+  <g stroke="#ffffff" stroke-opacity="0.02" stroke-width="1">
+    <line x1="0" y1="72" x2="1200" y2="72" />
+    <line x1="590" y1="72" x2="590" y2="580" />
+    <line x1="0" y1="580" x2="1200" y2="580" />
+  </g>
+
+  <!-- ================= TOP HEADER ================= -->
+  <g transform="translate(40, 20)">
+    <rect x="0" y="0" width="4" height="40" fill="#ff5252" rx="2" />
+    <text x="16" y="24" fill="#ffffff" font-size="19" font-weight="bold" letter-spacing="1">CHỦ ĐỀ 04 (BỨC 2): TASK STARVATION &amp; CƠ CHẾ configIDLE_SHOULD_YIELD</text>
+    <text x="16" y="42" fill="#78909c" font-size="11.5">Mô phỏng hiện tượng bỏ đói Task, nguy cơ treo Watchdog Reset &amp; Tối ưu hóa nhịp chia sẻ CPU cho Task Priority 0</text>
+  </g>
+  <rect x="980" y="26" width="180" height="28" rx="6" fill="#1e293b" stroke="#334155" stroke-width="1" />
+  <text x="1070" y="44" fill="#ff5252" font-size="11" font-weight="bold" text-anchor="middle">DashCam_MCU Project</text>
+
+  <!-- ================= LEFT SECTION: TASK STARVATION ================= -->
+  <g transform="translate(30, 75)">
+    <rect x="0" y="0" width="545" height="495" rx="12" fill="#131b26" stroke="#ff5252" stroke-width="1" stroke-opacity="0.5" />
+    <rect x="0" y="0" width="545" height="34" rx="12" fill="#241318" />
+    <text x="18" y="23" fill="#ff5252" font-size="12" font-weight="bold" letter-spacing="0.5">⚠️ PHẦN 1: HIỆN TƯỢNG TASK STARVATION (BỎ ĐÓI TASK)</text>
+
+    <!-- Bug Scenario Code Block -->
+    <g transform="translate(18, 46)">
+      <rect x="0" y="0" width="509" height="105" rx="6" fill="#0d131a" stroke="#ff5252" stroke-width="1" stroke-opacity="0.7" />
+      <text x="14" y="20" fill="#ff8a80" font-size="10" font-weight="bold">❌ SAI LẦM KINH ĐIỂN: VÒNG LẶP KHÔNG CÓ ĐIỂM DỪNG (NO BLOCKING)</text>
+      
+      <text x="14" y="38" fill="#eceff1" font-size="9" font-family="Consolas">void Task_Sensor_P3(void *param) {</text>
+      <text x="26" y="54" fill="#eceff1" font-size="9" font-family="Consolas">  while(1) {</text>
+      <text x="38" y="70" fill="#80cbc4" font-size="9" font-family="Consolas">    mpu6050_read_accel(); // Đọc dữ liệu (1ms)</text>
+      <text x="38" y="86" fill="#ff5252" font-size="9" font-family="Consolas">    // QUÊN vTaskDelayUntil() HOẶC dùng vòng lặp for rỗng!</text>
+      <text x="26" y="100" fill="#eceff1" font-size="9" font-family="Consolas">  }</text>
+    </g>
+
+    <!-- Starvation Visual Timeline -->
+    <g transform="translate(18, 162)">
+      <text x="0" y="12" fill="#90a4ae" font-size="10" font-weight="bold">Biểu đồ phân bổ CPU giữa các mức ưu tiên:</text>
+
+      <!-- Task P3 (Sensor) -->
+      <text x="0" y="36" fill="#00e5ff" font-size="9" font-weight="bold">Task Sensor (P3):</text>
+      <rect x="120" y="24" width="389" height="18" rx="3" fill="#00e5ff" />
+      <text x="314" y="37" fill="#0b0f17" font-size="9" font-weight="bold" text-anchor="middle">Chiếm 100% thời gian CPU (LUÔN READY)</text>
+
+      <!-- Task P2 (SD Card) -->
+      <text x="0" y="66" fill="#cfd8dc" font-size="9">Task SDCard (P2):</text>
+      <rect x="120" y="54" width="389" height="18" rx="3" fill="none" stroke="#ff5252" stroke-width="1.2" stroke-dasharray="4,3" />
+      <text x="314" y="67" fill="#ff8a80" font-size="8.5" text-anchor="middle">0% CPU → BỊ BỎ ĐÓI (STARVED) - Không lưu được video!</text>
+
+      <!-- Task P1 (Display) -->
+      <text x="0" y="96" fill="#cfd8dc" font-size="9">Task OLED (P1):</text>
+      <rect x="120" y="84" width="389" height="18" rx="3" fill="none" stroke="#ff5252" stroke-width="1.2" stroke-dasharray="4,3" />
+      <text x="314" y="97" fill="#ff8a80" font-size="8.5" text-anchor="middle">0% CPU → BỊ BỎ ĐÓI (STARVED) - Màn hình đóng băng!</text>
+
+      <!-- Idle Task (P0) -->
+      <text x="0" y="126" fill="#cfd8dc" font-size="9">Idle Task (P0):</text>
+      <rect x="120" y="114" width="389" height="18" rx="3" fill="none" stroke="#ff5252" stroke-width="1.2" stroke-dasharray="4,3" />
+      <text x="314" y="127" fill="#ff8a80" font-size="8.5" text-anchor="middle">0% CPU → Watchdog không được feed → SYSTEM RESET!</text>
+    </g>
+
+    <!-- Consequence Chain Box -->
+    <g transform="translate(18, 318)">
+      <rect x="0" y="0" width="509" height="62" rx="6" fill="#2d1519" stroke="#7f1d1d" stroke-width="1" />
+      <text x="12" y="20" fill="#ff8a80" font-size="9.5" font-weight="bold">💥 HẬU QUẢ TẤT YẾU CỦA STARVATION TRONG FIRMWARE:</text>
+      <text x="12" y="38" fill="#ffcdd2" font-size="8.8">• Scheduler tuân thủ: "Ưu tiên cao hơn LUÔN được chạy trước".</text>
+      <text x="12" y="52" fill="#ffcdd2" font-size="8.8">• Mọi Task ưu tiên thấp hơn đều tê liệt → Watchdog đếm về 0 và khởi động lại chip!</text>
+    </g>
+
+    <!-- Solution Box -->
+    <g transform="translate(18, 392)">
+      <rect x="0" y="0" width="509" height="88" rx="6" fill="#0d2618" stroke="#00701a" stroke-width="1" />
+      <text x="12" y="20" fill="#00e676" font-size="10" font-weight="bold">✅ GIẢI PHÁP: QUY TẮC "ĐIỂM CHẶN TỰ NGUYỆN" (BLOCKING POINT)</text>
+      <text x="12" y="38" fill="#b9f6ca" font-size="8.8">Mọi Task Priority &gt; 0 BẮT BUỘC phải chuyển sang trạng thái BLOCKED:</text>
+      
+      <rect x="12" y="46" width="485" height="34" rx="4" fill="#06180f" />
+      <text x="22" y="60" fill="#80cbc4" font-size="8.5" font-family="Consolas">vTaskDelayUntil(&amp;xLastWake, pdMS_TO_TICKS(10)); // Ngủ 8ms</text>
+      <text x="22" y="74" fill="#69f0ae" font-size="8">→ Trong 8ms đó, Task P3 nhả CPU, nhường cho P2, P1, P0 chạy mượt mà!</text>
+    </g>
+  </g>
+
+  <!-- ================= RIGHT SECTION: configIDLE_SHOULD_YIELD ================= -->
+  <g transform="translate(605, 75)">
+    <rect x="0" y="0" width="565" height="495" rx="12" fill="#131b26" stroke="#00e5ff" stroke-width="1" stroke-opacity="0.5" />
+    <rect x="0" y="0" width="565" height="34" rx="12" fill="#102533" />
+    <text x="18" y="23" fill="#00e5ff" font-size="12" font-weight="bold" letter-spacing="0.5">⚡ PHẦN 2: CƠ CHẾ configIDLE_SHOULD_YIELD (ƯU TIÊN 0)</text>
+
+    <!-- Context Intro -->
+    <g transform="translate(18, 46)">
+      <text x="0" y="12" fill="#cfd8dc" font-size="9.5">Khi bạn tạo 1 Task ứng dụng (ví dụ <tspan font-family="Consolas" fill="#00e5ff">Task_PrintLog</tspan>) ở mức <tspan fill="#ffb300" font-weight="bold">Priority = 0</tspan>:</text>
+      <text x="0" y="28" fill="#90a4ae" font-size="9">Mức 0 có 2 Task: <tspan fill="#78909c">Idle Task (hệ điều hành)</tspan> và <tspan fill="#00e5ff">Task_PrintLog (của bạn)</tspan>.</text>
+    </g>
+
+    <!-- Case A: configIDLE_SHOULD_YIELD = 0 -->
+    <g transform="translate(18, 88)">
+      <rect x="0" y="0" width="529" height="120" rx="8" fill="#182230" stroke="#ffb300" stroke-width="1" stroke-opacity="0.6" />
+      <rect x="0" y="0" width="529" height="26" rx="8" fill="#292010" />
+      <text x="12" y="18" fill="#ffb300" font-size="10.5" font-weight="bold">A. KHI CỜ = 0 (KÉM TỐI ƯU - IDLE ÔM HẾT 1MS)</text>
+
+      <!-- Timeline A -->
+      <g transform="translate(12, 38)">
+        <line x1="0" y1="35" x2="500" y2="35" stroke="#475569" stroke-width="1" />
+        
+        <!-- 1ms Slice 1: Idle Task runs full -->
+        <rect x="10" y="15" width="220" height="20" fill="#546e7a" rx="2" />
+        <text x="120" y="29" fill="#ffffff" font-size="8.5" font-weight="bold" text-anchor="middle">Idle Task chạy trọn vẹn 1ms (Lãng phí!)</text>
+
+        <!-- 1ms Slice 2: Task PrintLog runs -->
+        <rect x="250" y="15" width="220" height="20" fill="#00e5ff" rx="2" />
+        <text x="360" y="29" fill="#0b0f17" font-size="8.5" font-weight="bold" text-anchor="middle">Task_PrintLog chạy 1ms</text>
+
+        <!-- Marks -->
+        <text x="120" y="50" fill="#ffb300" font-size="8" text-anchor="middle">Nhịp 1ms số 1</text>
+        <text x="360" y="50" fill="#00e5ff" font-size="8" text-anchor="middle">Nhịp 1ms số 2</text>
+      </g>
+
+      <rect x="12" y="94" width="505" height="20" rx="3" fill="#261a0d" />
+      <text x="20" y="108" fill="#ffd54f" font-size="8.5">⚠️ CPU bị chia đôi: 50% cho Idle Task (vô bổ), chỉ 50% cho Task người dùng.</text>
+    </g>
+
+    <!-- Case B: configIDLE_SHOULD_YIELD = 1 -->
+    <g transform="translate(18, 222)">
+      <rect x="0" y="0" width="529" height="150" rx="8" fill="#182230" stroke="#00e676" stroke-width="1.2" stroke-opacity="0.7" />
+      <rect x="0" y="0" width="529" height="26" rx="8" fill="#0f2619" />
+      <text x="12" y="18" fill="#00e676" font-size="10.5" font-weight="bold">B. KHI CỜ = 1 (TỐI ƯU TUYỆT ĐỐI - KHUYÊN DÙNG TRONG DASHCAM)</text>
+
+      <!-- Timeline B -->
+      <g transform="translate(12, 38)">
+        <line x1="0" y1="35" x2="500" y2="35" stroke="#475569" stroke-width="1" />
+        
+        <!-- Tiny slice for Idle cleanup -->
+        <rect x="10" y="12" width="25" height="23" fill="#546e7a" rx="2" />
+        <text x="22" y="7" fill="#90a4ae" font-size="7" text-anchor="middle">1us</text>
+
+        <!-- taskYIELD arrow -->
+        <line x1="35" y1="20" x2="50" y2="20" stroke="#00e676" stroke-width="1.5" marker-end="url(#arrowGreen)" />
+
+        <!-- Massive slice for Task PrintLog -->
+        <rect x="52" y="12" width="435" height="23" fill="#00e676" rx="2" />
+        <text x="269" y="27" fill="#0b0f17" font-size="9" font-weight="bold" text-anchor="middle">Task_PrintLog chiếm trọn 99.9% thời gian (nhờ Idle nhường ngay!)</text>
+
+        <!-- Bracket -->
+        <path d="M 10 40 L 10 46 L 248 46 L 487 46 L 487 40" stroke="#00e676" stroke-width="1" fill="none" />
+        <text x="248" y="58" fill="#69f0ae" font-size="8.5" font-weight="bold" text-anchor="middle">Trọn vẹn nhịp 1ms được tận dụng tối đa cho Task ứng dụng!</text>
+      </g>
+
+      <!-- Code proof from tasks.c -->
+      <g transform="translate(12, 102)">
+        <rect x="0" y="0" width="505" height="40" rx="4" fill="#071910" stroke="#00701a" stroke-width="1" />
+        <text x="12" y="16" fill="#80cbc4" font-size="8.5" font-family="Consolas">tasks.c dòng 5772:</text>
+        <text x="12" y="30" fill="#a7ffeb" font-size="8.5" font-family="Consolas">if (listCURRENT_LIST_LENGTH(&amp;pxReadyTasksLists[0]) &gt; 1) <tspan fill="#00e676" font-weight="bold">taskYIELD();</tspan></text>
+      </g>
+    </g>
+
+    <!-- Project config status -->
+    <g transform="translate(18, 386)">
+      <rect x="0" y="0" width="529" height="94" rx="6" fill="#132733" stroke="#00e5ff" stroke-width="1" />
+      <text x="14" y="20" fill="#00e5ff" font-size="9.5" font-weight="bold">📋 CẤU HÌNH THỰC TẾ TRONG DASHCAM_MCU (FreeRTOSConfig.h):</text>
+      
+      <rect x="14" y="28" width="501" height="24" rx="4" fill="#0a1520" />
+      <text x="24" y="44" fill="#81d4fa" font-size="9" font-family="Consolas">#define configIDLE_SHOULD_YIELD    1  // Dòng 20</text>
+
+      <text x="14" y="68" fill="#b2ebf2" font-size="8.8">👉 Hệ thống của bạn đã được bật tính năng này sẵn sàng!</text>
+      <text x="14" y="82" fill="#80deea" font-size="8.5">Mọi Task tạo ở Priority 0 sẽ được ưu tiên chạy ngay mà không bị Idle Task cản trở.</text>
+    </g>
+  </g>
+
+  <!-- ================= FOOTER / KEY TAKEAWAYS ================= -->
+  <g transform="translate(30, 582)">
+    <rect x="0" y="0" width="1140" height="78" rx="8" fill="#101721" stroke="#1e293b" stroke-width="1" />
+    <text x="20" y="24" fill="#ff5252" font-size="11" font-weight="bold">💡 BÍ KÍP BỎ TÚI CHO KỸ SƯ NHÚNG (NHÌN LÀ NHỚ):</text>
+    <text x="20" y="44" fill="#b0bec5" font-size="9.5">1. <tspan fill="#ff5252" font-weight="bold">Chống Starvation:</tspan> Tuyệt đối không dùng vòng lặp for rỗng để delay trong Task. Luôn dùng <tspan fill="#00e5ff" font-family="Consolas">vTaskDelayUntil()</tspan> để nhường CPU cho các Task ưu tiên thấp hơn.</text>
+    <text x="20" y="64" fill="#b0bec5" font-size="9.5">2. <tspan fill="#00e676" font-weight="bold">Hiệu quả Idle Yield:</tspan> Bật <tspan fill="#00e676" font-family="Consolas">configIDLE_SHOULD_YIELD = 1</tspan> giúp Task ứng dụng Priority 0 nhận tới 99.9% thời gian CPU thay vì bị Idle Task lãng phí mất một nửa!</text>
+  </g>
+</svg>
